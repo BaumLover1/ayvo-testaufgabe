@@ -1,0 +1,520 @@
+/* Design angelehnt an das Ayvo-Dashboard ("Liquid Glass"):
+   fast schwarzer Hintergrund mit weichen Lichtflecken, Glas-Kacheln,
+   eingeschaltete Kacheln werden hell, Akzentfarbe für Licht ist Bernstein. */
+
+/* ---------- Farben und Grundwerte (Werte aus dem Ayvo-Theme) ---------- */
+
+:root {
+  --bg: #050507;
+  --ink: #f8f9fc;
+  --ink-2: #f8f9fca3;
+  --ink-3: #f8f9fc61;
+  --glass: #ffffff0e;
+  --glass-hi: #ffffff1d;
+  --glass-hover: #ffffff26;
+  --edge-top: #ffffff38;
+  --edge-all: #ffffff16;
+  --shadow-sm: 0 10px 28px #0000005c;
+
+  /* Kachel im Zustand "an" */
+  --tile-on-bg: linear-gradient(155deg, #fffffff5, #e2e6eed6);
+  --tile-on-ink: #090a0e;
+  --tile-on-ink-2: #090a0e9e;
+  --tile-on-ico-bg: #090a0e17;
+
+  --accent-light: #fbbf24;
+  --accent-light-strong: #d97706;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* sanftes Abbremsen */
+  --radius-tile: 26px;
+
+  color-scheme: dark;
+}
+
+/* Damit CSS die Zahlen --level und --house-level weich überblenden kann,
+   muss es wissen, dass es Zahlen sind. Ohne @property würden sie springen. */
+@property --level {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --house-level {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  transition: --house-level 0.8s var(--ease);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid #ffffffb3;
+  outline-offset: 3px;
+}
+
+/* ---------- Hintergrund: weiche Lichtflecken ---------- */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-blob {
+  position: absolute;
+  width: 62vmax;
+  height: 62vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+}
+
+/* Warmer Fleck oben links: wird wärmer, je mehr Licht im Haus an ist */
+.ambient-blob--warm {
+  top: -22vmax;
+  left: -18vmax;
+  background: radial-gradient(
+    circle,
+    rgb(251 191 36 / calc(0.06 + 0.2 * var(--house-level))),
+    transparent 70%
+  );
+  animation: float 18s ease-in-out infinite alternate;
+}
+
+.ambient-blob--cool {
+  right: -22vmax;
+  bottom: -26vmax;
+  background: radial-gradient(circle, rgb(96 165 250 / 0.12), transparent 70%);
+  animation: float 22s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes float {
+  to {
+    transform: translate(4vmax, 3vmax) scale(1.06);
+  }
+}
+
+/* ---------- Seitenlayout ---------- */
+
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 20px 56px;
+}
+
+.app-header {
+  margin-bottom: 32px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--glass-hi);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 12px 0 0;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.app-summary {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.status {
+  color: var(--ink-2);
+}
+
+.status.is-error {
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: rgb(248 113 113 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(248 113 113 / 0.3);
+  color: #fecaca;
+}
+
+.app-footer {
+  margin-top: 44px;
+  text-align: center;
+}
+
+/* Runder Glas-Button ("Alle aus", "Zurücksetzen") */
+.pill {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 var(--edge-top), inset 0 0 0 1px var(--edge-all);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  transition: background-color 0.2s, opacity 0.3s, transform 0.18s var(--ease);
+}
+
+.pill:hover:not(:disabled) {
+  background: var(--glass-hover);
+}
+
+.pill:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Räume ---------- */
+
+.room + .room {
+  margin-top: 36px;
+}
+
+.room-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 14px;
+}
+
+.room-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.room-count {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* "Alle an" und "Alle aus" rechtsbündig, auf schmalen Bildschirmen
+   rutschen sie bei Bedarf in eine eigene Zeile */
+.room-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+/* ---------- Kachel ---------- */
+
+/* --level (0 bis 1) kommt aus JavaScript: Helligkeit / 100.
+   Hintergrund und Leuchten liegen in ::before und ::after, damit sie
+   per opacity weich ein- und ausblenden (Verläufe selbst lassen sich
+   nicht animieren). */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 160px;
+  padding: 18px;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+  background: linear-gradient(158deg, var(--glass-hi) 0%, var(--glass) 58%, #ffffff05 100%);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--edge-top), inset 0 0 0 1px var(--edge-all);
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  transition:
+    --level 0.45s var(--ease),
+    transform 0.25s var(--ease),
+    box-shadow 0.4s var(--ease),
+    color 0.35s var(--ease);
+}
+
+/* Heller Hintergrund im Zustand "an" */
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tile-on-bg);
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+
+/* Bernstein-Schein oben rechts, stärker bei höherer Helligkeit */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(circle at 85% 15%, rgb(251 191 36 / 0.45), transparent 60%);
+  filter: blur(28px);
+  opacity: calc(0.25 + 0.75 * var(--level));
+  transform: scale(0.9);
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+  pointer-events: none;
+}
+
+.tile:not(.is-on)::after {
+  opacity: 0;
+}
+
+/* Inhalt über ::before und ::after legen */
+.tile > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+}
+
+.tile:active {
+  transform: scale(0.97);
+}
+
+.tile.is-on {
+  color: var(--tile-on-ink);
+  box-shadow: 0 18px 40px #00000052, inset 0 1px 0 #fffffff2, inset 0 0 0 1px #ffffff29;
+}
+
+.tile.is-on::before {
+  opacity: 1;
+}
+
+.tile.is-on::after {
+  transform: scale(1);
+}
+
+/* Der Button macht die Kachel per Tastatur bedienbar (Tab, Enter, Leertaste) */
+.tile-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile.is-on .tile-toggle:focus-visible {
+  outline-color: var(--tile-on-ink);
+}
+
+.tile-icon {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 14px;
+  padding: 9px;
+  border-radius: 14px;
+  background: var(--glass-hi);
+  box-shadow: inset 0 1px 0 var(--edge-top);
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: background-color 0.45s var(--ease), stroke 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+
+.tile.is-on .tile-icon {
+  background: rgb(251 191 36 / calc(0.18 + 0.22 * var(--level)));
+  box-shadow: none;
+  stroke: var(--accent-light-strong);
+}
+
+.tile-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.tile-state {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  transition: color 0.35s var(--ease);
+}
+
+.tile.is-on .tile-state {
+  color: var(--tile-on-ink-2);
+}
+
+/* Prozentzahl oben rechts */
+.tile-value {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.35s var(--ease);
+}
+
+.tile.is-on .tile-value {
+  color: var(--tile-on-ink-2);
+}
+
+/* ---------- Schieberegler ---------- */
+
+/* Großes, unsichtbares Eingabefeld (gut zu treffen auf dem Handy),
+   darin eine schmale Spur. --fill (z. B. "80%") kommt aus JavaScript. */
+.slider {
+  --track: var(--glass-hi);
+  --thumb: var(--ink);
+  --thumb-border: var(--bg);
+
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tile.is-on .slider {
+  --track: #090a0e1f;
+  --thumb: var(--tile-on-ink);
+  --thumb-border: #ffffff;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--accent-light), #f59e0b) 0 0 / var(--fill) 100% no-repeat,
+    var(--track);
+}
+
+.slider::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border: 2px solid var(--thumb-border);
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 4px 14px #00000073;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform 0.15s var(--ease), background-color 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+
+.slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.slider::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+.slider::-moz-range-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-light), #f59e0b);
+}
+
+.slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--thumb-border);
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 4px 14px #00000073;
+}
+
+/* ---------- Kleine Bildschirme ---------- */
+
+@media (max-width: 480px) {
+  .app {
+    padding: 28px 16px 44px;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+  }
+
+  /* Platz für "Alle an" / "Alle aus" in derselben Zeile wie der Raumname.
+     Wie viele Lichter an sind, sieht man auf dem Handy an den Kacheln. */
+  .room-count {
+    display: none;
+  }
+
+  /* Zwei Kacheln nebeneinander, wie in der Ayvo-App */
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .tile {
+    min-height: 150px;
+    padding: 16px;
+  }
+
+  .tile-value {
+    top: 16px;
+    right: 16px;
+  }
+}
+
+/* Wer weniger Bewegung eingestellt hat, bekommt keine Animationen */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

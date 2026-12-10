@@ -1,0 +1,14 @@
+{
+  "rooms": [
+    { "name": "Wohnzimmer", "lights": [
+      { "id": "decke", "name": "Deckenlicht", "on": true, "brightness": 80 },
+      { "id": "stehlampe", "name": "Stehlampe", "on": false, "brightness": 0 }
+    ] },
+    { "name": "Küche", "lights": [
+      { "id": "arbeitsplatte", "name": "Arbeitsplatte", "on": true, "brightness": 100 }
+    ] },
+    { "name": "Schlafzimmer", "lights": [
+      { "id": "nachttisch", "name": "Nachttisch", "on": false, "brightness": 0 }
+    ] }
+  ]
+}

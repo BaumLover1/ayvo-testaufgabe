@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050507">
+  <title>Lichter · Ayvo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <!-- Inline-Favicon, damit der Browser kein /favicon.ico anfragt (sonst 404 in der Konsole) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='10' r='7' fill='%23f2c36b'/%3E%3Crect x='9' y='17' width='6' height='4' rx='1' fill='%238b90a0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Weiche Lichtflecken im Hintergrund, wie im Ayvo-Dashboard -->
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-blob ambient-blob--warm"></span>
+    <span class="ambient-blob ambient-blob--cool"></span>
+  </div>
+
+  <main class="app">
+    <header class="app-header">
+      <span class="badge">Ayvo · Licht</span>
+      <h1>Lichter</h1>
+      <p class="app-summary" id="summary" aria-live="polite"></p>
+    </header>
+
+    <p class="status" id="status">Lade Lichter …</p>
+
+    <div id="rooms"></div>
+
+    <footer class="app-footer">
+      <button type="button" class="pill" id="reset">Auf Startwerte zurücksetzen</button>
+    </footer>
+  </main>
+
+  <!-- Vorlage für einen Raum: Überschrift, "Alle aus" und Platz für die Kacheln -->
+  <template id="room-template">
+    <section class="room">
+      <div class="room-header">
+        <h2 class="room-name"></h2>
+        <span class="room-count"></span>
+        <div class="room-actions">
+          <button type="button" class="pill room-all-on" data-action="all-on">Alle an</button>
+          <button type="button" class="pill room-all-off" data-action="all-off">Alle aus</button>
+        </div>
+      </div>
+      <div class="tiles"></div>
+    </section>
+  </template>
+
+  <!-- Vorlage für eine Licht-Kachel -->
+  <template id="tile-template">
+    <article class="tile">
+      <button type="button" class="tile-toggle" aria-pressed="false">
+        <svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>
+        </svg>
+        <span class="tile-name"></span>
+        <span class="tile-state"></span>
+      </button>
+      <output class="tile-value"></output>
+      <input type="range" class="slider" min="0" max="100" step="1">
+    </article>
+  </template>
+</body>
+</html>
